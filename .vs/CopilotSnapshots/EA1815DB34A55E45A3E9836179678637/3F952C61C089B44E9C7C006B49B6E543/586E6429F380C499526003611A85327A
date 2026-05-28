@@ -1,0 +1,12 @@
+﻿using FilmRejissorProject.Dtos;
+using FilmRejissorProject.Models;
+
+namespace FilmRejissorProject.Mappers.Interfaces
+{
+    public interface IDirectorMapper
+    {
+        DirectorCreateDto MapToDto(Director director);
+        IEnumerable<DirectorCreateDto> MapToDtoList(IEnumerable<Director> directors);
+        Director MapToModel(DirectorCreateDto directorDto);
+    }
+}

@@ -1,0 +1,12 @@
+﻿using FilmRejissorProject.Dtos;
+using FilmRejissorProject.Models;
+
+namespace FilmRejissorProject.Mappers.Interfaces
+{
+    public interface IFilmMapper
+    {
+        FilmReadDto MapToReadDto(Film film);
+        List<FilmReadDto> MapToReadDtoList(List<Film> films);
+        Film MapToModel(FilmCreateDto filmCreateDto);
+    }
+}

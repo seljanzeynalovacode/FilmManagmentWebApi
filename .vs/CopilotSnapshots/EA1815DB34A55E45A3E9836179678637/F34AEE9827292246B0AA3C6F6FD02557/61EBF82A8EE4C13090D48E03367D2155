@@ -1,0 +1,71 @@
+﻿using FilmRejissorProject.Models;
+using FilmRejissorProject.Repostories.Interfaces;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace FilmRejissorProject.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class DirectorsController : ControllerBase
+    {
+        private readonly IDirectorRepostory _directorRepostory;
+        public DirectorsController(IDirectorRepostory directorRepostory)
+        {
+            _directorRepostory = directorRepostory;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllDirectors()
+        {
+            var directors = await _directorRepostory.GetAllDirectorsAsync();
+            return Ok(directors);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetDirectorById(int id)
+        {
+            var director = await _directorRepostory.GetDirectorByIdAsync(id);
+            if (director == null)
+            {
+                return NotFound();
+            }
+            return Ok(director);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateDirector(Director director)
+        {
+            var createdDirector = await _directorRepostory.CreateDirectorAsync(director);
+            return CreatedAtAction(nameof(GetDirectorById), new { id = createdDirector.Id }, createdDirector);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> UpdateDirector(int id, Director director)
+        {
+            if (id != director.Id)
+            {
+                return BadRequest();
+            }
+            var updatedDirector = await _directorRepostory.UpdateDirectorAsync(director);
+            if (updatedDirector == null)
+            {
+                return NotFound();
+            }
+            return Ok(updatedDirector);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> DeleteDirector(int id)
+        {
+            var isDeleted = await _directorRepostory.DeleteDirectorAsync(id);
+            if (!isDeleted)
+            {
+                return NotFound();
+            }
+            return NoContent();
+
+
+        }
+    }
+}

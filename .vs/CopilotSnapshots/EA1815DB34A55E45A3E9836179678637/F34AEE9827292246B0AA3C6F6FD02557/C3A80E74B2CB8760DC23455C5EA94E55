@@ -1,0 +1,82 @@
+﻿using FilmRejissorProject.Dtos;
+using FilmRejissorProject.Mappers.Interfaces;
+using FilmRejissorProject.Models;
+using FilmRejissorProject.Repostories.Interfaces;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace FilmRejissorProject.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class DirectorsController : ControllerBase
+    {
+        private readonly IDirectorRepostory _directorRepostory;
+        private readonly IDirectorMapper _directorMapper;
+
+        public DirectorsController(IDirectorRepostory directorRepostory, IDirectorMapper directorMapper)
+        {
+            _directorRepostory = directorRepostory;
+            _directorMapper = directorMapper;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllDirectors()
+        {
+            var directors = await _directorRepostory.GetAllDirectorsAsync();
+            var directorDtos = _directorMapper.MapToDtoList(directors);
+            return Ok(directorDtos);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetDirectorById(int id)
+        {
+            var director = await _directorRepostory.GetDirectorByIdAsync(id);
+            if (director == null)
+            {
+                return NotFound();
+            }
+            var directorDto = _directorMapper.MapToDto(director);
+            return Ok(directorDto);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateDirector(DirectorDto directorDto)
+        {
+            var director = _directorMapper.MapToModel(directorDto);
+            var createdDirector = await _directorRepostory.CreateDirectorAsync(director);
+            var createdDirectorDto = _directorMapper.MapToDto(createdDirector);
+            return CreatedAtAction(nameof(GetDirectorById), new { id = createdDirector.Id }, createdDirectorDto);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateDirector(int id, DirectorDto directorDto)
+        {
+            var director = _directorMapper.MapToModel(directorDto);
+            director.Id = id;
+
+            if (id != director.Id)
+            {
+                return BadRequest();
+            }
+            var updatedDirector = await _directorRepostory.UpdateDirectorAsync(director);
+            if (updatedDirector == null)
+            {
+                return NotFound();
+            }
+            var updatedDirectorDto = _directorMapper.MapToDto(updatedDirector);
+            return Ok(updatedDirectorDto);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteDirector(int id)
+        {
+            var isDeleted = await _directorRepostory.DeleteDirectorAsync(id);
+            if (!isDeleted)
+            {
+                return NotFound();
+            }
+            return NoContent();
+        }
+    }
+}

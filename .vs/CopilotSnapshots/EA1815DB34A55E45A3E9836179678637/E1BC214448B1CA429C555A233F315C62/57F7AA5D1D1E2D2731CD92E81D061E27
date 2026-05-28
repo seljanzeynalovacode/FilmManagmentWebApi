@@ -1,0 +1,71 @@
+﻿using FilmRejissorProject.Models;
+using FilmRejissorProject.Repostories.Interfaces;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace FilmRejissorProject.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class FilmsController : ControllerBase
+    {
+        private readonly IFilmRepostory _filmRepostory;
+
+        public FilmsController(IFilmRepostory filmRepostory)
+        {
+            _filmRepostory = filmRepostory;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllFilms()
+        {
+            var films = await _filmRepostory.GetAllFilmsAsync();
+            return Ok(films);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetFilmById(int id)
+        {
+            var film = await _filmRepostory.GetFilmByIdAsync(id);
+            if (film == null)
+            {
+                return NotFound();
+            }
+            return Ok(film);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateFilm(Film film)
+        {
+            var createdFilm = await _filmRepostory.CreateFilmAsync(film);
+            return CreatedAtAction(nameof(GetFilmById), new { id = createdFilm.Id }, createdFilm);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> UpdateFilm(int id, Film film)
+        {
+            if (id != film.Id)
+            {
+                return BadRequest();
+            }
+            var updatedFilm = await _filmRepostory.UpdateFilmAsync(film);
+            if (updatedFilm == null)
+            {
+                return NotFound();
+            }
+            return Ok(updatedFilm);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> DeleteFilm(int id)
+        {
+            var isDeleted = await _filmRepostory.DeleteFilmAsync(id);
+            if (!isDeleted)
+            {
+                return NotFound();
+            }
+            return NoContent();
+
+        }
+    }
+}

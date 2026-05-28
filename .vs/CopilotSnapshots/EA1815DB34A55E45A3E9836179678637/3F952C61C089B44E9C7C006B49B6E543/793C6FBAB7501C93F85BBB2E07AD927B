@@ -1,0 +1,43 @@
+﻿using FilmRejissorProject.Dtos;
+using FilmRejissorProject.Mappers.Interfaces;
+using FilmRejissorProject.Models;
+
+namespace FilmRejissorProject.Mappers
+{
+    public class FilmMapper : IFilmMapper
+    {
+        public FilmReadDto MapToReadDto(Film film)
+        {
+            if (film == null)
+                return null;
+
+            return new FilmReadDto
+            {
+                Id = film.Id,
+                Name = film.Name,
+                Date = film.Date,
+                Genre = film.Genre,
+                DirectorId = film.DirectorId
+            };
+        }
+
+        public IEnumerable<FilmReadDto> MapToReadDtoList(IEnumerable<Film> films)
+        {
+            return films.Select(MapToReadDto).ToList();
+        }
+
+        public Film MapToModel(FilmCreateDto filmCreateDto)
+        {
+            if (filmCreateDto == null)
+                return null;
+
+            return new Film
+            {
+                Name = filmCreateDto.Name,
+                Date = filmCreateDto.Date,
+                Genre = filmCreateDto.Genre,
+                DirectorId = filmCreateDto.DirectorId
+            };
+        }
+    }
+}

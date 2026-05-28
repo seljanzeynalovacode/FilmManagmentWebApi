@@ -1,0 +1,82 @@
+﻿using FilmRejissorProject.Dtos;
+using FilmRejissorProject.Mappers.Interfaces;
+using FilmRejissorProject.Models;
+using FilmRejissorProject.Repostories.Interfaces;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace FilmRejissorProject.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class FilmsController : ControllerBase
+    {
+        private readonly IFilmRepostory _filmRepostory;
+        private readonly IFilmMapper _filmMapper;
+
+        public FilmsController(IFilmRepostory filmRepostory, IFilmMapper filmMapper)
+        {
+            _filmRepostory = filmRepostory;
+            _filmMapper = filmMapper;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllFilms()
+        {
+            var films = await _filmRepostory.GetAllFilmsAsync();
+            var filmDtos = _filmMapper.MapToDtoList(films);
+            return Ok(filmDtos);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetFilmById(int id)
+        {
+            var film = await _filmRepostory.GetFilmByIdAsync(id);
+            if (film == null)
+            {
+                return NotFound();
+            }
+            var filmDto = _filmMapper.MapToDto(film);
+            return Ok(filmDto);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateFilm(FilmDto filmDto)
+        {
+            var film = _filmMapper.MapToModel(filmDto);
+            var createdFilm = await _filmRepostory.CreateFilmAsync(film);
+            var createdFilmDto = _filmMapper.MapToDto(createdFilm);
+            return CreatedAtAction(nameof(GetFilmById), new { id = createdFilm.Id }, createdFilmDto);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateFilm(int id, FilmDto filmDto)
+        {
+            var film = _filmMapper.MapToModel(filmDto);
+            film.Id = id;
+
+            if (id != film.Id)
+            {
+                return BadRequest();
+            }
+            var updatedFilm = await _filmRepostory.UpdateFilmAsync(film);
+            if (updatedFilm == null)
+            {
+                return NotFound();
+            }
+            var updatedFilmDto = _filmMapper.MapToDto(updatedFilm);
+            return Ok(updatedFilmDto);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteFilm(int id)
+        {
+            var isDeleted = await _filmRepostory.DeleteFilmAsync(id);
+            if (!isDeleted)
+            {
+                return NotFound();
+            }
+            return NoContent();
+        }
+    }
+}
