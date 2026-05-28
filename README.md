@@ -39,15 +39,15 @@ FilmRejissorProject/
 └── 📁 Data/                 # DbContext and database migration configurations
 
 ```
-Repository Pattern
+## Repository Pattern
 Abstracts all database access through interfaces, keeping the data layer completely swappable and testable without touching business logic.
-Service Layer
+## Service Layer
 Encapsulates business rules and orchestrates calls between repositories and mappers, shielding controllers from implementation details.
-DTO Pattern
+## DTO Pattern
 All data crossing the API boundary travels as lightweight Data Transfer Objects — request DTOs for incoming data and response DTOs for outgoing data — preventing over-posting and over-fetching.
-Custom Mapper
+## Custom Mapper
 Each entity has a dedicated mapper class implementing a shared IMapper<TSource, TDestination> interface. Mapping is explicit, traceable, and zero-overhead at runtime.
-Dependency Injection Configuration
+## Dependency Injection Configuration
 All services, repositories, and mappers are registered in Program.cs using ASP.NET Core's built-in DI container:
 ```csharp
 // Repositories
